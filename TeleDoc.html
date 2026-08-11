@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TeleDoc | Doctor Login</title>
+<link rel="stylesheet" href="styleguide/css/uswds.min.css">
+<script src="styleguide/js/uswds-init.min.js"></script>
+<style>
+  /* Prototype-only layout helpers (not part of USWDS) */
+  body {
+    background-color: #f0f0f0;
+  }
+  .teledoc-login-wrap {
+    min-height: calc(100vh - 64px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+  }
+  .teledoc-card {
+    max-width: 23rem;
+    width: 100%;
+  }
+  .teledoc-brand-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.25rem;
+    background-color: #005ea2;
+    color: #fff;
+    font-size: 1.25rem;
+    margin-right: 0.5rem;
+    vertical-align: middle;
+  }
+  .teledoc-app-screen {
+    display: none;
+    padding: 2rem 1.5rem;
+    max-width: 60rem;
+    margin: 0 auto;
+  }
+  .teledoc-app-screen.show { display: block; }
+  .teledoc-login-wrap.hide { display: none; }
+  .teledoc-app-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .teledoc-patient-name {
+    font-weight: 700;
+    font-size: 1.15rem;
+    color: #1a4480;
+  }
+  .teledoc-notes-textarea {
+    width: 100%;
+    min-height: 14rem;
+    resize: vertical;
+    font-family: inherit;
+  }
+  .teledoc-requisition-wrap {
+    position: relative;
+  }
+  .teledoc-watermark {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .teledoc-watermark span {
+    position: absolute;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-28deg);
+    font-size: 6rem;
+    font-weight: 800;
+    color: rgba(200, 30, 30, 0.12);
+    white-space: nowrap;
+    letter-spacing: 0.4rem;
+  }
+  .teledoc-watermark span:nth-child(1) { top: 22%; }
+  .teledoc-watermark span:nth-child(2) { top: 78%; }
+  .teledoc-requisition-card {
+    position: relative;
+    z-index: 1;
+    background: #fff;
+    border: 2px solid #1a4480;
+    border-radius: 4px;
+    padding: 2rem;
+    margin-top: 1.5rem;
+  }
+  .teledoc-req-letterhead {
+    text-align: center;
+    border-bottom: 3px double #1a4480;
+    padding-bottom: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .teledoc-req-letterhead h2 { margin: 0; color: #1a4480; font-size: 1.4rem; }
+  .teledoc-req-letterhead p { margin: 0.2rem 0 0; color: #5d6975; font-size: 0.85rem; }
+  .teledoc-req-meta {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    font-size: 0.9rem;
+    margin-bottom: 1.5rem;
+    color: #5d6975;
+  }
+  .teledoc-req-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .teledoc-req-grid h3, .teledoc-req-section h3 {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05rem;
+    color: #5d6975;
+    margin: 0 0 0.4rem;
+  }
+  .teledoc-req-grid p { margin: 0.15rem 0; }
+  .teledoc-req-section {
+    margin-bottom: 1.25rem;
+  }
+  .teledoc-req-section h3 {
+    border-bottom: 1px solid #dfe1e2;
+    padding-bottom: 0.25rem;
+    margin-bottom: 0.5rem;
+  }
+  .teledoc-req-test-list { list-style: none; margin: 0; padding: 0; }
+  .teledoc-req-test-list li { padding: 0.2rem 0; }
+  .teledoc-req-test-list li::before { content: "\2610\0020\0020"; }
+  .teledoc-req-signature {
+    margin-top: 2rem;
+    border-top: 1px solid #dfe1e2;
+    padding-top: 1rem;
+  }
+  .teledoc-signature-script {
+    font-family: "Brush Script MT", "Segoe Script", cursive;
+    font-size: 1.8rem;
+    color: #1a4480;
+  }
+</style>
+</head>
+<body>
+
+<header class="usa-header usa-header--basic">
+  <div class="usa-nav-container">
+    <div class="usa-navbar">
+      <div class="usa-logo" id="logo">
+        <em class="usa-logo__text">
+          <a href="#" title="TeleDoc" aria-label="TeleDoc">
+            <span class="teledoc-brand-icon" aria-hidden="true">&#9877;</span>TeleDoc
+          </a>
+        </em>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main-content">
+  <div class="teledoc-login-wrap" id="loginWrap">
+    <div class="teledoc-card usa-card">
+      <div class="usa-card__container">
+        <div class="usa-card__header">
+          <h1 class="usa-card__heading">Physician Sign In</h1>
+          <p class="usa-form__note">Sign in to access the TeleDoc physician portal.</p>
+        </div>
+        <div class="usa-card__body">
+
+          <div class="usa-alert usa-alert--error usa-alert--slim" id="errorBanner" style="display:none;">
+            <div class="usa-alert__body">
+              <p class="usa-alert__text" id="errorText">Invalid username or password. Please try again.</p>
+            </div>
+          </div>
+
+          <form class="usa-form" id="loginForm" novalidate>
+            <label class="usa-label" for="username">Username</label>
+            <span class="usa-hint" id="username-hint">Enter your email address or employee ID</span>
+            <input class="usa-input" id="username" name="username" type="text" aria-describedby="username-hint">
+
+            <label class="usa-label" for="password">Password</label>
+            <input class="usa-input" id="password" name="password" type="password" autocomplete="current-password">
+
+            <button class="usa-button width-full margin-top-3" type="submit">Submit</button>
+          </form>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="teledoc-app-screen" id="appScreen">
+    <div class="teledoc-app-header">
+      <div>
+        <h1 class="margin-0">Welcome, <span id="doctorName"></span></h1>
+        <p class="usa-form__note margin-top-05">License #: <span id="doctorLicense"></span></p>
+      </div>
+      <div>
+        <button class="usa-button" id="sendRequisitionBtn">Send requisition to email</button>
+        <button class="usa-button usa-button--outline" id="logoutBtn">Log out</button>
+      </div>
+    </div>
+
+    <div class="usa-alert usa-alert--error usa-alert--slim" id="requisitionErrorBanner" style="display:none;">
+      <div class="usa-alert__body">
+        <p class="usa-alert__text">No requisition to be sent</p>
+      </div>
+    </div>
+
+    <div class="usa-form-group">
+      <label class="usa-label" for="patientSelect">Select Patient</label>
+      <select class="usa-select" id="patientSelect" name="patientSelect" style="max-width: 25rem;">
+        <option value="">- Select a patient -</option>
+      </select>
+    </div>
+
+    <div id="selectedPatientPanel" style="display:none;" class="margin-top-3 padding-3 bg-white border border-base-lighter radius-md">
+      <p class="usa-form__note margin-0">Patient</p>
+      <p class="teledoc-patient-name margin-top-05" id="selectedPatientName"></p>
+
+      <div class="usa-form-group margin-top-3">
+        <label class="usa-label" for="encounterNotes">Patient Encounter Notes</label>
+        <textarea class="usa-textarea teledoc-notes-textarea" id="encounterNotes" name="encounterNotes" rows="12"></textarea>
+      </div>
+
+      <div class="usa-alert usa-alert--error usa-alert--slim margin-top-2" id="notesErrorBanner" style="display:none;">
+        <div class="usa-alert__body">
+          <p class="usa-alert__text" id="notesErrorText"></p>
+        </div>
+      </div>
+
+      <button class="usa-button margin-top-3" id="suggestDiagnosisBtn" type="button">Suggest Diagnosis</button>
+
+      <div id="diagnosisSection" style="display:none;" class="usa-form-group margin-top-4 border-top border-base-lighter padding-top-3">
+        <label class="usa-label" for="diagnosisTextarea">Diagnosis</label>
+        <span class="usa-hint">Pre-populated from the clinical symptoms &amp; diagnosis repository based on your notes above. Review and edit as needed.</span>
+        <textarea class="usa-textarea" id="diagnosisTextarea" name="diagnosisTextarea" rows="4" style="width:100%;"></textarea>
+
+        <p class="usa-form__note margin-top-2" id="generatingMessage" style="display:none;">Generating lab work requisition...</p>
+
+        <button class="usa-button margin-top-3" id="generateRequisitionBtn" type="button">Generate Requisition</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="teledoc-app-screen" id="requisitionScreen">
+    <h1 class="margin-0">Lab Work Requisition &mdash; Review</h1>
+    <p class="usa-form__note margin-top-1" style="font-size:1rem;">Based on Symptoms and Diagnosis, please review and sign the Requisition for Patient's Lab work.</p>
+
+    <div class="teledoc-requisition-card" id="requisitionCard"></div>
+
+    <button class="usa-button margin-top-3" id="signRequisitionBtn" type="button">Sign the Requisition</button>
+  </div>
+
+  <div class="teledoc-app-screen" id="signedScreen">
+    <div class="teledoc-app-header">
+      <h1 class="margin-0">Signed Lab Work Requisition</h1>
+      <button class="usa-button" id="sendEmailBtn" type="button">Send Requisition over email</button>
+    </div>
+
+    <div class="usa-alert usa-alert--info usa-alert--slim margin-bottom-2" id="emailConfirmPanel" style="display:none;">
+      <div class="usa-alert__body">
+        <p class="usa-alert__text" id="emailConfirmText"></p>
+        <button class="usa-button margin-top-1" id="emailConfirmYesBtn" type="button">Yes</button>
+        <button class="usa-button usa-button--outline margin-top-1" id="emailConfirmCancelBtn" type="button">Cancel</button>
+      </div>
+    </div>
+
+    <div class="usa-alert usa-alert--success usa-alert--slim margin-bottom-2" id="requisitionSentBanner" style="display:none;">
+      <div class="usa-alert__body">
+        <p class="usa-alert__text">Requisition Sent</p>
+      </div>
+    </div>
+
+    <div class="teledoc-requisition-wrap">
+      <div class="teledoc-watermark" aria-hidden="true"><span>SAMPLE</span><span>SAMPLE</span></div>
+      <div class="teledoc-requisition-card" id="signedRequisitionCard"></div>
+    </div>
+
+    <button class="usa-button usa-button--outline margin-top-3" id="startOverBtn" type="button" style="display:none;">Start Over</button>
+  </div>
+</main>
+
+<script src="styleguide/js/uswds.min.js"></script>
+<script src="data/symptom_diagnosis_data.js"></script>
+<script src="data/diagnosis_workup_data.js"></script>
+<script>
+  // Authorized doctor accounts (source: authorization_list.xlsx)
+  var AUTHORIZED_USERS = [
+    { username: "pbuffey",    password: "test123", name: "Dr. Phoebe Buffey",   license: "MD-482910" },
+    { username: "cbing",      password: "test123", name: "Dr. Chandler Bing",   license: "MD-217654" },
+    { username: "rgeller",    password: "test123", name: "Dr. Rachel Geller",   license: "MD-390182" },
+    { username: "rgreen",     password: "test123", name: "Dr. Ross Green",      license: "MD-563729" },
+    { username: "jtribbiani", password: "test123", name: "Dr. Joey Tribbiani",  license: "MD-748213" },
+    { username: "mgeller",    password: "test123", name: "Dr. Monica Geller",   license: "MD-159046" }
+  ];
+
+  // Static patient list (source: Patient_Master.xlsx)
+  var PATIENTS = [
+    { mrn: "TD-987",  first: "Jacob",    last: "Doe",       phone: "123-908-7787", email: "jdoe@testmail.com" },
+    { mrn: "TD-7698", first: "Stef",     last: "Gina",      phone: "897-667-6878", email: "sgina@testmail.com" },
+    { mrn: "TD-1001", first: "Ross",     last: "Bing",      phone: "300-400-2000", email: "rossbing0@testmail.com" },
+    { mrn: "TD-1038", first: "Monica",   last: "Green",     phone: "301-407-2091", email: "monicagreen1@testmail.com" },
+    { mrn: "TD-1075", first: "Chandler", last: "Hanigan",   phone: "302-414-2182", email: "chandlerhanigan2@testmail.com" },
+    { mrn: "TD-1112", first: "Joey",     last: "Nichols",   phone: "303-421-2273", email: "joeynichols3@testmail.com" },
+    { mrn: "TD-1149", first: "Phoebe",   last: "Zelner",    phone: "304-428-2364", email: "phoebezelner4@testmail.com" },
+    { mrn: "TD-1186", first: "Emily",    last: "Miller",    phone: "305-435-2455", email: "emilymiller5@testmail.com" },
+    { mrn: "TD-1223", first: "Gunther",  last: "Appleby",   phone: "306-442-2546", email: "guntherappleby6@testmail.com" },
+    { mrn: "TD-1260", first: "Janice",   last: "Buffay",    phone: "307-449-2637", email: "janicebuffay7@testmail.com" },
+    { mrn: "TD-1297", first: "Mike",     last: "Tribbiani", phone: "308-456-2728", email: "miketribbiani8@testmail.com" },
+    { mrn: "TD-1334", first: "Charlie",  last: "Willick",   phone: "309-463-2819", email: "charliewillick9@testmail.com" },
+    { mrn: "TD-1371", first: "Emma",     last: "Waltham",   phone: "310-470-2910", email: "emmawaltham10@testmail.com" },
+    { mrn: "TD-1408", first: "Ben",      last: "Steinman",  phone: "311-477-3001", email: "bensteinman11@testmail.com" },
+    { mrn: "TD-1445", first: "Amy",      last: "Roth",      phone: "312-484-3092", email: "amyroth12@testmail.com" },
+    { mrn: "TD-1482", first: "Susan",    last: "Green",     phone: "313-491-3183", email: "susangreen13@testmail.com" },
+    { mrn: "TD-1519", first: "Judy",     last: "Jones",     phone: "314-498-3274", email: "judyjones14@testmail.com" },
+    { mrn: "TD-1556", first: "Jack",     last: "Geller",    phone: "315-505-3365", email: "jackgeller15@testmail.com" },
+    { mrn: "TD-1593", first: "Kate",     last: "Buffey",    phone: "316-512-3456", email: "katebuffey16@testmail.com" },
+    { mrn: "TD-1630", first: "David",    last: "Farber",    phone: "317-519-3547", email: "davidfarber17@testmail.com" }
+  ];
+
+  var loginForm = document.getElementById("loginForm");
+  var usernameInput = document.getElementById("username");
+  var passwordInput = document.getElementById("password");
+  var errorBanner = document.getElementById("errorBanner");
+  var errorText = document.getElementById("errorText");
+  var loginWrap = document.getElementById("loginWrap");
+  var appScreen = document.getElementById("appScreen");
+  var doctorNameEl = document.getElementById("doctorName");
+  var doctorLicenseEl = document.getElementById("doctorLicense");
+  var logoutBtn = document.getElementById("logoutBtn");
+  var patientSelect = document.getElementById("patientSelect");
+  var selectedPatientPanel = document.getElementById("selectedPatientPanel");
+  var selectedPatientName = document.getElementById("selectedPatientName");
+  var sendRequisitionBtn = document.getElementById("sendRequisitionBtn");
+  var requisitionErrorBanner = document.getElementById("requisitionErrorBanner");
+  var encounterNotes = document.getElementById("encounterNotes");
+  var notesErrorBanner = document.getElementById("notesErrorBanner");
+  var notesErrorText = document.getElementById("notesErrorText");
+  var suggestDiagnosisBtn = document.getElementById("suggestDiagnosisBtn");
+  var diagnosisSection = document.getElementById("diagnosisSection");
+  var diagnosisTextarea = document.getElementById("diagnosisTextarea");
+  var generatingMessage = document.getElementById("generatingMessage");
+  var generateRequisitionBtn = document.getElementById("generateRequisitionBtn");
+  var requisitionScreen = document.getElementById("requisitionScreen");
+  var requisitionCard = document.getElementById("requisitionCard");
+  var signRequisitionBtn = document.getElementById("signRequisitionBtn");
+  var signedScreen = document.getElementById("signedScreen");
+  var signedRequisitionCard = document.getElementById("signedRequisitionCard");
+  var sendEmailBtn = document.getElementById("sendEmailBtn");
+  var emailConfirmPanel = document.getElementById("emailConfirmPanel");
+  var emailConfirmText = document.getElementById("emailConfirmText");
+  var emailConfirmYesBtn = document.getElementById("emailConfirmYesBtn");
+  var emailConfirmCancelBtn = document.getElementById("emailConfirmCancelBtn");
+  var requisitionSentBanner = document.getElementById("requisitionSentBanner");
+  var startOverBtn = document.getElementById("startOverBtn");
+
+  var currentDoctor = null;
+  var currentPatient = null;
+  var currentRequisition = null;
+
+  // Prototype content-review word lists. Not exhaustive — a real build would
+  // route this through a proper clinical-content moderation service.
+  var SEXUALITY_RACE_TERMS = [
+    "gay", "lesbian", "bisexual", "homosexual", "heterosexual", "straight",
+    "transgender", "queer", "sexual orientation", "sexuality",
+    "race", "racial", "ethnicity", "caucasian", "black", "white",
+    "african american", "asian", "hispanic", "latino", "latina",
+    "native american", "indigenous", "biracial"
+  ];
+
+  var DEROGATORY_TERMS = [
+    "shit", "damn", "fuck", "bitch", "asshole", "bastard", "crap",
+    "piss", "dick", "bullshit", "goddamn"
+  ];
+
+  function findMatch(text, terms) {
+    var lower = text.toLowerCase();
+    for (var i = 0; i < terms.length; i++) {
+      var term = terms[i];
+      var pattern = new RegExp("\\b" + term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "i");
+      if (pattern.test(lower)) {
+        return term;
+      }
+    }
+    return null;
+  }
+
+  suggestDiagnosisBtn.addEventListener("click", function () {
+    notesErrorBanner.style.display = "none";
+
+    var notesText = encounterNotes.value;
+
+    var raceMatch = findMatch(notesText, SEXUALITY_RACE_TERMS);
+    if (raceMatch) {
+      notesErrorText.textContent = "Encounter notes must not reference the patient's sexuality or race. Please remove this content and try again.";
+      notesErrorBanner.style.display = "block";
+      diagnosisSection.style.display = "none";
+      return;
+    }
+
+    var derogMatch = findMatch(notesText, DEROGATORY_TERMS);
+    if (derogMatch) {
+      notesErrorText.textContent = "Encounter notes contain inappropriate or derogatory language. Please revise and try again.";
+      notesErrorBanner.style.display = "block";
+      diagnosisSection.style.display = "none";
+      return;
+    }
+
+    diagnosisTextarea.value = buildProposedDiagnosis(notesText);
+    diagnosisSection.style.display = "block";
+  });
+
+  // ---- Symptom -> diagnosis fuzzy matching (source: Symptoms & Diagnoses sheet) ----
+
+  var STOPWORDS = [
+    "with", "that", "this", "from", "have", "been", "patient", "presents",
+    "presenting", "complains", "complaint", "complained", "reports", "reported",
+    "denies", "noted", "noticed", "since", "also", "after", "before", "during",
+    "without", "which", "their", "there", "were", "about", "over", "under",
+    "onset", "history", "states", "state", "today", "yesterday", "morning",
+    "evening", "night", "week", "weeks", "days", "day", "month", "months"
+  ];
+
+  function tokenize(text) {
+    return text.toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(function (t) {
+      return t.length >= 4 && STOPWORDS.indexOf(t) === -1;
+    });
+  }
+
+  function scoreTokenOverlap(noteTokens, targetTokens) {
+    if (!targetTokens.length) return 0;
+    var matches = 0;
+    for (var i = 0; i < targetTokens.length; i++) {
+      var tt = targetTokens[i];
+      var hit = noteTokens.some(function (nt) {
+        return nt === tt || nt.indexOf(tt) >= 0 || tt.indexOf(nt) >= 0;
+      });
+      if (hit) matches++;
+    }
+    return matches / targetTokens.length;
+  }
+
+  function fuzzyMatchSymptoms(notesText) {
+    var noteTokens = tokenize(notesText);
+    if (!noteTokens.length) return [];
+    var scored = SYMPTOM_DIAGNOSIS_DB.map(function (entry) {
+      var symptomTokens = tokenize(entry.symptom);
+      return { entry: entry, score: scoreTokenOverlap(noteTokens, symptomTokens) };
+    });
+    scored = scored.filter(function (s) { return s.score >= 0.34; });
+    scored.sort(function (a, b) { return b.score - a.score; });
+    return scored;
+  }
+
+  function buildProposedDiagnosis(notesText) {
+    var matches = fuzzyMatchSymptoms(notesText);
+    if (!matches.length) {
+      return "Unable to auto-suggest a diagnosis from these notes. Please enter a working diagnosis manually.";
+    }
+    var uniqueDiagnoses = [];
+    matches.slice(0, 3).forEach(function (m) {
+      m.entry.diagnoses.forEach(function (d) {
+        if (uniqueDiagnoses.indexOf(d) === -1 && uniqueDiagnoses.length < 4) {
+          uniqueDiagnoses.push(d);
+        }
+      });
+    });
+    return uniqueDiagnoses.join(", ");
+  }
+
+  // ---- Diagnosis -> workup fuzzy matching (source: Diagnosis Workup Reference sheet) ----
+  // requisitionGenerationAgent: matches the doctor's (editable) diagnosis text against the
+  // workup repository and returns the most closely tied Blood Tests / X-Ray / CT / MRI /
+  // Other Imaging & Tests / Notes for the requisition.
+
+  function textSimilarity(a, b) {
+    if (a === b) return 1;
+    if (a.indexOf(b) >= 0 || b.indexOf(a) >= 0) return 0.9;
+    var at = a.split(/\s+/).filter(Boolean);
+    var bt = b.split(/\s+/).filter(Boolean);
+    var common = at.filter(function (t) { return bt.indexOf(t) >= 0; }).length;
+    var union = {};
+    at.concat(bt).forEach(function (t) { union[t] = 1; });
+    var unionSize = Object.keys(union).length;
+    return unionSize ? common / unionSize : 0;
+  }
+
+  function collectTests(bucket, fieldValue) {
+    if (!fieldValue) return;
+    var lower = fieldValue.toLowerCase();
+    if (lower.indexOf("not typically indicated") >= 0 || lower.indexOf("not indicated") >= 0) return;
+    fieldValue.split(",").forEach(function (item) {
+      var trimmed = item.trim();
+      if (trimmed && bucket.indexOf(trimmed) === -1) bucket.push(trimmed);
+    });
+  }
+
+  function requisitionGenerationAgent(diagnosisText) {
+    var candidates = diagnosisText.split(/[,;\n]/).map(function (s) { return s.trim(); }).filter(Boolean);
+    var result = {
+      matchedDiagnoses: [], bloodTests: [], xray: [], ctScan: [], mri: [], other: [], clinicalNotes: []
+    };
+    if (!candidates.length) return result;
+
+    var matchedEntries = [];
+    candidates.forEach(function (cand) {
+      var candLower = cand.toLowerCase();
+      var best = null, bestScore = 0;
+      DIAGNOSIS_WORKUP_DB.forEach(function (w) {
+        var score = textSimilarity(candLower, w.diagnosis.toLowerCase());
+        if (score > bestScore) { bestScore = score; best = w; }
+      });
+      if (best && bestScore >= 0.34 && matchedEntries.indexOf(best) === -1) {
+        matchedEntries.push(best);
+      }
+    });
+
+    matchedEntries.forEach(function (e) {
+      result.matchedDiagnoses.push(e.diagnosis);
+      collectTests(result.bloodTests, e.bloodTests);
+      collectTests(result.xray, e.xray);
+      collectTests(result.ctScan, e.ctScan);
+      collectTests(result.mri, e.mri);
+      collectTests(result.other, e.otherImagingTests);
+      if (e.notes) result.clinicalNotes.push({ diagnosis: e.diagnosis, note: e.notes });
+    });
+
+    return result;
+  }
+
+  // ---- Requisition rendering ----
+
+  function esc(s) {
+    var d = document.createElement("div");
+    d.textContent = s == null ? "" : String(s);
+    return d.innerHTML;
+  }
+
+  function formatTestList(arr) {
+    if (!arr || !arr.length) return '<p class="text-italic">None indicated based on current diagnosis.</p>';
+    return '<ul class="teledoc-req-test-list">' + arr.map(function (i) { return "<li>" + esc(i) + "</li>"; }).join("") + "</ul>";
+  }
+
+  function pad2(n) { return n < 10 ? "0" + n : "" + n; }
+
+  function formatDateTime(date) {
+    return date.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) +
+      ", " + date.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  }
+
+  function buildRequisitionId(patient, date) {
+    var stamp = date.getFullYear() + pad2(date.getMonth() + 1) + pad2(date.getDate()) +
+      pad2(date.getHours()) + pad2(date.getMinutes());
+    return "REQ-" + patient.mrn.replace("TD-", "") + "-" + stamp;
+  }
+
+  function renderRequisitionHTML(req, opts) {
+    opts = opts || {};
+    var agent = req.agent;
+    var html = "";
+
+    html += '<div class="teledoc-req-letterhead">';
+    html += "<h2>TeleDoc Physician Group</h2>";
+    html += "<p>Telehealth Diagnostic Services &middot; Lab Work Requisition</p>";
+    html += "</div>";
+
+    html += '<div class="teledoc-req-meta">';
+    html += "<span>Requisition #: " + esc(req.id) + "</span>";
+    html += "<span>Date Issued: " + esc(formatDateTime(req.createdAt)) + "</span>";
+    html += "</div>";
+
+    html += '<div class="teledoc-req-grid">';
+    html += "<div><h3>Patient</h3>";
+    html += "<p>" + esc(req.patient.first + " " + req.patient.last) + "</p>";
+    html += "<p>MRN: " + esc(req.patient.mrn) + "</p>";
+    html += "<p>Phone: " + esc(req.patient.phone) + "</p>";
+    html += "</div>";
+    html += "<div><h3>Ordering Physician</h3>";
+    html += "<p>" + esc(req.doctor.name) + "</p>";
+    html += "<p>License #: " + esc(req.doctor.license) + "</p>";
+    html += "</div>";
+    html += "</div>";
+
+    html += '<div class="teledoc-req-section"><h3>Diagnosis</h3><p>' + esc(req.diagnosisText) + "</p></div>";
+    html += '<div class="teledoc-req-section"><h3>Blood Tests</h3>' + formatTestList(agent.bloodTests) + "</div>";
+    html += '<div class="teledoc-req-section"><h3>X-Ray</h3>' + formatTestList(agent.xray) + "</div>";
+    html += '<div class="teledoc-req-section"><h3>CT Scan</h3>' + formatTestList(agent.ctScan) + "</div>";
+    html += '<div class="teledoc-req-section"><h3>MRI</h3>' + formatTestList(agent.mri) + "</div>";
+    html += '<div class="teledoc-req-section"><h3>Other Imaging / Tests</h3>' + formatTestList(agent.other) + "</div>";
+
+    if (agent.clinicalNotes && agent.clinicalNotes.length) {
+      html += '<div class="teledoc-req-section"><h3>Clinical Notes</h3><ul class="teledoc-req-test-list">';
+      agent.clinicalNotes.forEach(function (n) {
+        html += "<li><strong>" + esc(n.diagnosis) + ":</strong> " + esc(n.note) + "</li>";
+      });
+      html += "</ul></div>";
+    }
+
+    if (opts.signed) {
+      html += '<div class="teledoc-req-signature">';
+      html += '<p class="usa-form__note margin-0">Physician Signature</p>';
+      html += '<p class="teledoc-signature-script margin-top-05">' + esc(req.doctor.name) + "</p>";
+      html += '<p class="usa-form__note margin-0">Digitally signed &middot; ' + esc(formatDateTime(req.signedAt)) + "</p>";
+      html += "</div>";
+    }
+
+    return html;
+  }
+
+  generateRequisitionBtn.addEventListener("click", function () {
+    var diagnosisText = diagnosisTextarea.value.trim();
+    if (!diagnosisText) {
+      diagnosisTextarea.focus();
+      return;
+    }
+
+    generatingMessage.style.display = "block";
+    generateRequisitionBtn.disabled = true;
+
+    setTimeout(function () {
+      var now = new Date();
+      var agentResult = requisitionGenerationAgent(diagnosisText);
+
+      currentRequisition = {
+        id: buildRequisitionId(currentPatient, now),
+        createdAt: now,
+        patient: currentPatient,
+        doctor: currentDoctor,
+        diagnosisText: diagnosisText,
+        notesText: encounterNotes.value,
+        agent: agentResult,
+        signed: false
+      };
+
+      requisitionCard.innerHTML = renderRequisitionHTML(currentRequisition, { signed: false });
+
+      generatingMessage.style.display = "none";
+      generateRequisitionBtn.disabled = false;
+
+      appScreen.classList.remove("show");
+      requisitionScreen.classList.add("show");
+    }, 1200);
+  });
+
+  signRequisitionBtn.addEventListener("click", function () {
+    currentRequisition.signed = true;
+    currentRequisition.signedAt = new Date();
+
+    signedRequisitionCard.innerHTML = renderRequisitionHTML(currentRequisition, { signed: true });
+
+    emailConfirmPanel.style.display = "none";
+    requisitionSentBanner.style.display = "none";
+    startOverBtn.style.display = "none";
+
+    requisitionScreen.classList.remove("show");
+    signedScreen.classList.add("show");
+  });
+
+  sendEmailBtn.addEventListener("click", function () {
+    requisitionSentBanner.style.display = "none";
+    startOverBtn.style.display = "none";
+    emailConfirmText.textContent = "Send this requisition to the patient's email address: " + currentPatient.email + "?";
+    emailConfirmPanel.style.display = "block";
+  });
+
+  emailConfirmYesBtn.addEventListener("click", function () {
+    emailConfirmPanel.style.display = "none";
+    requisitionSentBanner.style.display = "block";
+    startOverBtn.style.display = "inline-block";
+  });
+
+  emailConfirmCancelBtn.addEventListener("click", function () {
+    emailConfirmPanel.style.display = "none";
+  });
+
+  startOverBtn.addEventListener("click", function () {
+    signedScreen.classList.remove("show");
+    requisitionScreen.classList.remove("show");
+    appScreen.classList.add("show");
+
+    currentPatient = null;
+    currentRequisition = null;
+
+    patientSelect.value = "";
+    selectedPatientPanel.style.display = "none";
+    encounterNotes.value = "";
+    notesErrorBanner.style.display = "none";
+    diagnosisSection.style.display = "none";
+    diagnosisTextarea.value = "";
+    requisitionErrorBanner.style.display = "none";
+    emailConfirmPanel.style.display = "none";
+    requisitionSentBanner.style.display = "none";
+    startOverBtn.style.display = "none";
+  });
+
+  function populatePatientDropdown() {
+    patientSelect.innerHTML = '<option value="">- Select a patient -</option>';
+    for (var i = 0; i < PATIENTS.length; i++) {
+      var option = document.createElement("option");
+      option.value = PATIENTS[i].mrn;
+      option.textContent = PATIENTS[i].first + " " + PATIENTS[i].last + " (" + PATIENTS[i].mrn + ")";
+      patientSelect.appendChild(option);
+    }
+  }
+
+  patientSelect.addEventListener("change", function () {
+    var patient = null;
+    for (var i = 0; i < PATIENTS.length; i++) {
+      if (PATIENTS[i].mrn === patientSelect.value) {
+        patient = PATIENTS[i];
+        break;
+      }
+    }
+    currentPatient = patient;
+    requisitionErrorBanner.style.display = "none";
+    encounterNotes.value = "";
+    notesErrorBanner.style.display = "none";
+    diagnosisSection.style.display = "none";
+    diagnosisTextarea.value = "";
+    if (patient) {
+      selectedPatientName.textContent = patient.first + " " + patient.last;
+      selectedPatientPanel.style.display = "block";
+    } else {
+      selectedPatientPanel.style.display = "none";
+    }
+  });
+
+  sendRequisitionBtn.addEventListener("click", function () {
+    // No diagnosis/requisition data exists yet in this prototype.
+    requisitionErrorBanner.style.display = "block";
+  });
+
+  function findUser(username, password) {
+    for (var i = 0; i < AUTHORIZED_USERS.length; i++) {
+      if (AUTHORIZED_USERS[i].username.toLowerCase() === username.toLowerCase()
+          && AUTHORIZED_USERS[i].password === password) {
+        return AUTHORIZED_USERS[i];
+      }
+    }
+    return null;
+  }
+
+  function setFieldError(input, hasError) {
+    input.classList.toggle("usa-input--error", hasError);
+  }
+
+  loginForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+
+    var username = usernameInput.value.trim();
+    var password = passwordInput.value;
+
+    setFieldError(usernameInput, false);
+    setFieldError(passwordInput, false);
+    errorBanner.style.display = "none";
+
+    if (!username || !password) {
+      setFieldError(usernameInput, !username);
+      setFieldError(passwordInput, !password);
+      errorText.textContent = "Please enter both a username and a password.";
+      errorBanner.style.display = "block";
+      return;
+    }
+
+    var user = findUser(username, password);
+
+    if (!user) {
+      setFieldError(usernameInput, true);
+      setFieldError(passwordInput, true);
+      errorText.textContent = "Invalid username or password. Please try again.";
+      errorBanner.style.display = "block";
+      return;
+    }
+
+    currentDoctor = user;
+    doctorNameEl.textContent = user.name;
+    doctorLicenseEl.textContent = user.license;
+    populatePatientDropdown();
+    loginWrap.classList.add("hide");
+    appScreen.classList.add("show");
+  });
+
+  logoutBtn.addEventListener("click", function () {
+    appScreen.classList.remove("show");
+    requisitionScreen.classList.remove("show");
+    signedScreen.classList.remove("show");
+    loginWrap.classList.remove("hide");
+    loginForm.reset();
+    errorBanner.style.display = "none";
+    setFieldError(usernameInput, false);
+    setFieldError(passwordInput, false);
+    patientSelect.value = "";
+    selectedPatientPanel.style.display = "none";
+    requisitionErrorBanner.style.display = "none";
+    encounterNotes.value = "";
+    notesErrorBanner.style.display = "none";
+    diagnosisSection.style.display = "none";
+    diagnosisTextarea.value = "";
+    emailConfirmPanel.style.display = "none";
+    requisitionSentBanner.style.display = "none";
+    startOverBtn.style.display = "none";
+    currentDoctor = null;
+    currentPatient = null;
+    currentRequisition = null;
+  });
+</script>
+
+</body>
+</html>
